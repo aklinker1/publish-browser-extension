@@ -20,6 +20,8 @@ export interface CustomEnv {
   CHROME_PUBLISH_TYPE: string | undefined;
   /** [API v2 only] Some updates, like ad-blocker rule updates, can skip the review process and be published immediately after submission */
   CHROME_SKIP_REVIEW: string | undefined;
+  /** [API v2 only] Seconds to wait for the store to finish processing an asynchronous upload; the first status poll after that many seconds fails the submission instead (polls run every 5 seconds; default: 600, at most 86400) */
+  CHROME_UPLOAD_TIMEOUT: string | undefined;
   /** [API v2 only; mutually exclusive with serviceAccountAccessToken] Client email of the service account used for authorizing requests to the Chrome Web Store */
   CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: string | undefined;
   /** [API v2 only; mutually exclusive with serviceAccountAccessToken] Private key of the service account used for authorizing requests to the Chrome Web Store */

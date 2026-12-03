@@ -35,6 +35,7 @@ cli.help();
   cli.option('--chrome-publisher-id [chromePublisherId]', "[API v2 only] Publisher ID who owns the extension")
   cli.option('--chrome-publish-type [chromePublishType]', "[API v2 only] Set to \"STAGED_PUBLISH\" to not publish the extension immediately after submission")
   cli.option('--chrome-skip-review [chromeSkipReview]', "[API v2 only] Some updates, like ad-blocker rule updates, can skip the review process and be published immediately after submission")
+  cli.option('--chrome-upload-timeout [chromeUploadTimeout]', "[API v2 only] Seconds to wait for the store to finish processing an asynchronous upload; the first status poll after that many seconds fails the submission instead (polls run every 5 seconds; default: 600, at most 86400)")
   cli.option('--chrome-service-account-client-email [chromeServiceAccountClientEmail]', "[API v2 only; mutually exclusive with serviceAccountAccessToken] Client email of the service account used for authorizing requests to the Chrome Web Store")
   cli.option('--chrome-service-account-private-key [chromeServiceAccountPrivateKey]', "[API v2 only; mutually exclusive with serviceAccountAccessToken] Private key of the service account used for authorizing requests to the Chrome Web Store")
   cli.option('--chrome-service-account-access-token [chromeServiceAccountAccessToken]', "[API v2 only; mutually exclusive with serviceAccountClientEmail and serviceAccountPrivateKey] Short-lived OAuth 2.0 access token used for authorizing requests to the Chrome Web Store")
@@ -86,6 +87,7 @@ function configFromFlags(flags: any): InlineConfig {
   config.chrome.publisherId = flags.chromePublisherId
   config.chrome.publishType = flags.chromePublishType
   config.chrome.skipReview = flags.chromeSkipReview
+  config.chrome.uploadTimeout = flags.chromeUploadTimeout
   config.chrome.serviceAccountClientEmail = flags.chromeServiceAccountClientEmail
   config.chrome.serviceAccountPrivateKey = flags.chromeServiceAccountPrivateKey
   config.chrome.serviceAccountAccessToken = flags.chromeServiceAccountAccessToken
