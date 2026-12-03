@@ -5,6 +5,7 @@ import * as CwsApiV2 from '../apis/cws-api-v2.gen';
 import { createGcpServiceAccountJwt } from '../utils/google-auth';
 import { createReadStream } from 'node:fs';
 import { ChromeWebStoreUploadStateError } from './chrome-web-store-v1.1';
+import { pollUntil } from '../utils/polling';
 import type { ChromeWebStoreV2Options } from '../utils/config-schema';
 import { logger } from '../utils/logger';
 
@@ -58,7 +59,7 @@ export class ChromeWebStoreV2 implements Store {
       params: { name: this.nameParam },
       body: file,
     });
-    this.checkUploadState(uploadRes);
+    await this.ensureUploadSucceeded(uploadRes);
 
     if (this.options.skipSubmitReview) {
       this.setStatus?.('Skipping submission (skipSubmitReview=true)');
@@ -148,12 +149,28 @@ export class ChromeWebStoreV2 implements Store {
     return `publishers/${this.options.publisherId}/items/${this.options.extensionId}`;
   }
 
-  private checkUploadState(
-    item: CwsApiV2.UploadItemPackageResponse,
-  ): void | never {
-    // TODO: Unclear is v2 API needs polling or not, so throw if it's not a
-    // success - the rest of the submission pipeline expects immediate success.
-    if (item.uploadState !== 'SUCCEEDED')
-      throw new ChromeWebStoreUploadStateError(item);
+  /**
+   * The store processes some uploads asynchronously: the upload response then
+   * says `IN_PROGRESS`, and the outcome arrives later in `fetchStatus`'s
+   * `lastAsyncUploadState`. See
+   * https://developer.chrome.com/docs/webstore/api/reference/rest/v2/publishers.items/fetchStatus
+   */
+  private async ensureUploadSucceeded(
+    uploadRes: CwsApiV2.UploadItemPackageResponse,
+  ): Promise<void> {
+    let { uploadState } = uploadRes;
+    if (uploadState === 'IN_PROGRESS') {
+      this.setStatus?.('Waiting for the upload to finish processing');
+      uploadState = await pollUntil(async () => {
+        const { lastAsyncUploadState } = await this.getStatus();
+        // NOT_FOUND, UNSPECIFIED, or unset: nothing reported for this upload yet.
+        return lastAsyncUploadState === 'SUCCEEDED' ||
+          lastAsyncUploadState === 'FAILED'
+          ? lastAsyncUploadState
+          : undefined;
+      });
+    }
+    if (uploadState !== 'SUCCEEDED')
+      throw new ChromeWebStoreUploadStateError({ ...uploadRes, uploadState });
   }
 }

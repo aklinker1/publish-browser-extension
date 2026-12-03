@@ -19,7 +19,14 @@ export function pollUntil<T>(
         reject(new Error('Timeout'));
         return;
       }
-      const res = await condition();
+      let res: T | undefined;
+      try {
+        res = await condition();
+      } catch (err) {
+        clearInterval(intervalId);
+        reject(err);
+        return;
+      }
       if (res != null) {
         clearInterval(intervalId);
         resolve(res);
