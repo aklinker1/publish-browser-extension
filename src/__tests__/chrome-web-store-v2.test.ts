@@ -102,6 +102,28 @@ describe('ChromeWebStoreV2', () => {
     expect(jest.getTimerCount()).toBe(0);
   });
 
+  it('fails with Timeout, without publishing, when the asynchronous upload outlasts uploadTimeout', async () => {
+    const fetchMock = mockStore({ uploadState: 'IN_PROGRESS' }, [
+      {},
+      { lastAsyncUploadState: 'IN_PROGRESS' },
+    ]);
+    jest.useFakeTimers();
+
+    const failure = new ChromeWebStoreV2({ ...options, uploadTimeout: 7 })
+      .submit()
+      .catch(e => e);
+    await setImmediate();
+    jest.advanceTimersByTime(5000);
+    await setImmediate();
+    expect(Bun.peek.status(failure)).toBe('pending');
+    jest.advanceTimersByTime(5000);
+    const error = await failure;
+
+    expect(error.message).toBe('Timeout');
+    expect(requestsOf(fetchMock)).toEqual([FETCH_STATUS, UPLOAD, FETCH_STATUS]);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
   it('fails at once, keeping the upload response, when the upload fails synchronously', async () => {
     const fetchMock = mockStore(
       { uploadState: 'FAILED', itemId: 'test-extension' },

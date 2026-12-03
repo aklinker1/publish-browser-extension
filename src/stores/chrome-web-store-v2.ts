@@ -161,14 +161,22 @@ export class ChromeWebStoreV2 implements Store {
     let { uploadState } = uploadRes;
     if (uploadState === 'IN_PROGRESS') {
       this.setStatus?.('Waiting for the upload to finish processing');
-      uploadState = await pollUntil(async () => {
-        const { lastAsyncUploadState } = await this.getStatus();
-        // NOT_FOUND, UNSPECIFIED, or unset: nothing reported for this upload yet.
-        return lastAsyncUploadState === 'SUCCEEDED' ||
-          lastAsyncUploadState === 'FAILED'
-          ? lastAsyncUploadState
-          : undefined;
-      });
+      uploadState = await pollUntil(
+        async () => {
+          const { lastAsyncUploadState } = await this.getStatus();
+          // NOT_FOUND, UNSPECIFIED, or unset: nothing reported for this upload yet.
+          return lastAsyncUploadState === 'SUCCEEDED' ||
+            lastAsyncUploadState === 'FAILED'
+            ? lastAsyncUploadState
+            : undefined;
+        },
+        {
+          timeout:
+            this.options.uploadTimeout === undefined
+              ? undefined
+              : this.options.uploadTimeout * 1000,
+        },
+      );
     }
     if (uploadState !== 'SUCCEEDED')
       throw new ChromeWebStoreUploadStateError({ ...uploadRes, uploadState });

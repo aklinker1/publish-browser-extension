@@ -33,6 +33,7 @@ describe('resolveConfig', () => {
         skipReview: true,
         skipSubmitReview: true,
         cancelPending: true,
+        uploadTimeout: 120,
         zip: 'zip',
       },
       firefox: {
@@ -78,6 +79,8 @@ describe('resolveConfig', () => {
     process.env.CHROME_SKIP_REVIEW = String(chromeSkipReview);
     const chromeDeployPercentage = 75;
     process.env.CHROME_DEPLOY_PERCENTAGE = String(chromeDeployPercentage);
+    const chromeUploadTimeout = 90;
+    process.env.CHROME_UPLOAD_TIMEOUT = String(chromeUploadTimeout);
     process.env.CHROME_PUBLISHER_ID = 'CHROME_PUBLISHER_ID';
     process.env.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL =
       'CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL';
@@ -132,6 +135,7 @@ describe('resolveConfig', () => {
         deployPercentage: chromeDeployPercentage,
         skipSubmitReview: chromeSkipSubmitReview,
         cancelPending: false,
+        uploadTimeout: chromeUploadTimeout,
       },
       firefox: {
         zip: process.env.FIREFOX_ZIP,
@@ -238,6 +242,25 @@ describe('resolveConfig', () => {
     expect(validateConfig(resolveConfig(config)).chrome).toMatchObject({
       serviceAccountAccessToken: 'access-token',
     });
+  });
+
+  it('should parse the upload timeout from the whole string and keep it within bounds', () => {
+    const chrome = {
+      apiVersion: 'v2' as const,
+      extensionId: 'extensionId',
+      publisherId: 'publisherId',
+      serviceAccountAccessToken: 'access-token',
+      zip: 'zip',
+    };
+
+    expect(
+      validateConfig({ chrome: { ...chrome, uploadTimeout: '7' } }).chrome,
+    ).toMatchObject({ uploadTimeout: 7 });
+    for (const uploadTimeout of ['7minutes', 'Infinity', '0', '86401']) {
+      expect(() =>
+        validateConfig({ chrome: { ...chrome, uploadTimeout } }),
+      ).toThrow('chrome.uploadTimeout');
+    }
   });
 
   it('should reject incomplete or conflicting Chrome Web Store credentials', () => {

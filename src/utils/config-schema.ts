@@ -8,6 +8,7 @@ import {
   number,
   min,
   max,
+  size,
   enums,
   boolean,
   coerce,
@@ -68,6 +69,9 @@ const coercedNumber = coerce(number(), union([string(), number()]), v => {
   if (typeof v === 'string') return parseFloat(v);
   return v;
 });
+
+/** Seconds from a flag or env string: the whole string must be the number, so "7minutes" is refused, not read as 7. */
+const seconds = coerce(number(), string(), v => Number(v.trim()));
 
 const commaArray = <T>(struct: Struct<T>) =>
   coerce(array(struct), string(), v => v.split(','));
@@ -197,6 +201,12 @@ const ChromeWebStoreV2OptionsShape = {
     path: 'chrome.cancelPending',
     note: 'API v2 only',
     description: 'Cancel any pending review before submitting the new version',
+  }),
+  uploadTimeout: meta(optional(size(seconds, 1, 86400)), {
+    path: 'chrome.uploadTimeout',
+    note: 'API v2 only',
+    description:
+      'Seconds to wait for the store to finish processing an asynchronous upload; the first status poll after that many seconds fails the submission instead (polls run every 5 seconds; default: 600, at most 86400)',
   }),
 };
 

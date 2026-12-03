@@ -12,6 +12,7 @@
 - [`chrome.publisherId`](#chromepublisherid) (API v2 only)
 - [`chrome.publishType`](#chromepublishtype) (API v2 only)
 - [`chrome.skipReview`](#chromeskipreview) (API v2 only)
+- [`chrome.uploadTimeout`](#chromeuploadtimeout) (API v2 only)
 - [`chrome.serviceAccountClientEmail`](#chromeserviceaccountclientemail) (API v2 only; mutually exclusive with serviceAccountAccessToken)
 - [`chrome.serviceAccountPrivateKey`](#chromeserviceaccountprivatekey) (API v2 only; mutually exclusive with serviceAccountAccessToken)
 - [`chrome.serviceAccountAccessToken`](#chromeserviceaccountaccesstoken) (API v2 only; mutually exclusive with serviceAccountClientEmail and serviceAccountPrivateKey)
@@ -120,6 +121,16 @@ Some updates, like ad-blocker rule updates, can skip the review process and be p
 
 - _CLI Flag_: `--chrome-skip-review`
 - _Env Var_: `CHROME_SKIP_REVIEW`
+
+### `chrome.uploadTimeout`
+
+> [!NOTE]
+> API v2 only
+
+Seconds to wait for the store to finish processing an asynchronous upload; the first status poll after that many seconds fails the submission instead (polls run every 5 seconds; default: 600, at most 86400)
+
+- _CLI Flag_: `--chrome-upload-timeout`
+- _Env Var_: `CHROME_UPLOAD_TIMEOUT`
 
 ### `chrome.serviceAccountClientEmail`
 
